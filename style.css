@@ -588,3 +588,12 @@ footer {
 }
 [data-theme="light"] .profile-details > div, [data-theme="light"] .profile-bio { border-color: #c1d3cc; }
 [data-theme="light"] .profile-bio-text { color: #2f4a52; }
+
+/* Keep offscreen decorative motion from consuming CPU. */
+.hero-art[data-visible="false"] .floating-symbol { animation-play-state: paused; }
+:root[data-economy="true"] .floating-symbol { animation: none; box-shadow: none; }
+:root[data-economy="true"] .filters,
+:root[data-economy="true"] .profile-dialog::backdrop { backdrop-filter: none; }
+@media (max-width: 620px) {
+  .filters { backdrop-filter: none; }
+}

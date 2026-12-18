@@ -3,7 +3,7 @@ const { createElement: h, useEffect, useLayoutEffect, useRef, useState } = React
 const professors = [
   ['محمدحسین', 'شفیع‌آبادی', 'دکتری', 'مهندسی کامپیوتر', [], {
     gender: 'man',
-    photo: './portraits/shafiabadi.png',
+    photo: './portraits/shafiabadi.webp',
     role: 'رئیس دانشکدهٔ هوش مصنوعی و فناوری‌های پیشرفته دانشگاه آزاد اسلامی واحد اسلامشهر',
     topics: ['علوم کامپیوتر', 'هوش مصنوعی'],
     bio: 'دکتر محمدحسین شفیع‌آبادی عضو هیئت علمی دانشگاه آزاد اسلامی است. در وب‌سایت شخصی‌اش از بیش از ۲۵ سال تجربهٔ تدریس و آموزش در حوزه‌های کامپیوتر و هوش مصنوعی می‌گوید. بخشی از فعالیت آموزشی او به طراحی و برگزاری دوره‌های کاربردی هوش مصنوعی برای سازمان‌ها و شرکت‌ها اختصاص دارد.',
@@ -18,7 +18,7 @@ const professors = [
   ], {
     gender: 'man',
     title: 'دکتر',
-    photo: './portraits/sayyadi-transparent.png',
+    photo: './portraits/sayyadi-transparent.webp',
     role: 'استاد مشاور انجمن علمی کامپیوتر و مدیر مدرسهٔ عالی و مهارتی کامپیوتر واحد اسلامشهر',
     bio: 'علی صیادی مدرس دانشگاه آزاد اسلامی در واحدهای اسلامشهر، تهران مرکزی و تهران جنوب است. در سیویلیکا، تحصیلات او در مقطع دکتری تخصصی مهندسی کامپیوتر، گرایش نرم‌افزار، در واحد تهران مرکزی به‌صورت در حال تحصیل ثبت شده است. در مقاله‌های او موضوع‌هایی مانند یادگیری ماشین و داده‌کاوی آموزشی دیده می‌شود. کتاب «داده‌کاوی و کاربردهای آن در نظام آموزشی» نیز در فهرست آثار او آمده است. درس‌های این پروفایل از سوابق تدریس واحد اسلامشهر انتخاب شده‌اند.',
     research: 'https://civilica.com/p/118303/',
@@ -57,7 +57,7 @@ function Portrait({ profile }) {
   const [failedPhoto, setFailedPhoto] = useState(false);
   return h('div', { className: 'portrait', 'data-gender': profile.gender, 'aria-hidden': true },
     profile.photo && !failedPhoto
-      ? h('img', { src: profile.photo, alt: '', onError: () => setFailedPhoto(true) })
+      ? h('img', { src: profile.photo, alt: '', loading: 'lazy', decoding: 'async', onError: () => setFailedPhoto(true) })
       : h('span', { className: 'portrait-silhouette' }),
   );
 }
@@ -132,9 +132,19 @@ const floatingSymbols = [
 ];
 
 function HeroArtwork() {
-  return h('div', { className: 'hero-art' },
+  const artwork = useRef(null);
+  useEffect(() => {
+    if (!window.IntersectionObserver) return;
+    const node = artwork.current;
+    const observer = new IntersectionObserver(([entry]) => {
+      node.dataset.visible = String(entry.isIntersecting);
+    });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+  return h('div', { className: 'hero-art', ref: artwork },
     h('div', { className: 'sculpture-stage', 'aria-hidden': true, dir: 'ltr' },
-      h('img', { className: 'university-sculpture', src: './azad-emblem-sculpture.png', alt: '' }),
+      h('img', { className: 'university-sculpture', src: './azad-emblem-sculpture.webp', alt: '', width: 320, height: 511, decoding: 'async', fetchPriority: 'low' }),
       ...floatingSymbols.map(([symbol, x, y], index) => h('span', {
         key: symbol,
         className: 'floating-symbol',
@@ -161,7 +171,7 @@ function SiteFooter() {
   }, []);
   return h('footer', { ref: footer }, h('div', { className: 'wrap footer-inner' },
     h('div', { className: 'footer-brand' },
-      h('img', { src: './logo.png', width: 46, height: 46, alt: '' }),
+      h('img', { src: './logo.webp', loading: 'lazy', decoding: 'async', width: 46, height: 46, alt: '' }),
       h('div', null,
         h('strong', null, 'انجمن علمی کامپیوتر'),
         h('small', null, 'دانشگاه آزاد اسلامی واحد اسلامشهر'),
@@ -174,6 +184,7 @@ function SiteFooter() {
 }
 
 function App() {
+  useEffect(() => { document.dispatchEvent(new Event('ostad:ready')); }, []);
   const [light, setLight] = useState(() => {
     try { return localStorage.getItem('ostad-bank-theme') === 'light'; }
     catch { return false; }
@@ -260,7 +271,7 @@ function App() {
   return h(React.Fragment, null,
     h('header', null, h('div', { className: 'wrap header-inner' },
       h('a', { className: 'brand', href: '#top' },
-        h('img', { src: './logo.png', width: 56, height: 56, alt: 'لوگوی انجمن علمی کامپیوتر' }),
+        h('img', { src: './logo.webp', decoding: 'async', width: 56, height: 56, alt: 'لوگوی انجمن علمی کامپیوتر' }),
         h('div', null, h('strong', null, 'استادبانک'), h('small', null, 'دانشگاه آزاد اسلامشهر')),
       ),
       h('nav', { 'aria-label': 'ناوبری اصلی' },
