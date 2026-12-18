@@ -1,6 +1,6 @@
 const { createElement: h, useEffect, useLayoutEffect, useRef, useState } = React;
 
-const professors = [
+const initialProfessors = [
   ['محمدحسین', 'شفیع‌آبادی', 'دکتری', 'مهندسی کامپیوتر', [], {
     gender: 'man',
     photo: './portraits/shafiabadi.webp',
@@ -29,8 +29,6 @@ const professors = [
 const computerEngineering = 'مهندسی کامپیوتر';
 const programOf = professor => professor[5].program ?? computerEngineering;
 const uniqueOptions = items => [...new Set(items)].sort((a, b) => a.localeCompare(b, 'fa'));
-const programs = [computerEngineering, ...uniqueOptions(professors.map(programOf)).filter(program => program !== computerEngineering)];
-const degrees = uniqueOptions(professors.map(professor => professor[2]));
 const format = new Intl.NumberFormat('fa-IR');
 const channel = 'https://t.me/AI_Computer7';
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -184,6 +182,29 @@ function SiteFooter() {
 }
 
 function App() {
+  const [professors,setProfessors] = useState(initialProfessors);
+  useEffect(() => {
+    let active = true;
+    const controller = new AbortController();
+    async function refresh() {
+      try {
+        const response = await fetch('./admin-panel/api/public', {
+          cache: 'no-store', signal: controller.signal,
+        });
+        if (!response.ok) return;
+        const records = await response.json();
+        if (active && Array.isArray(records) && records.every(record =>
+          Array.isArray(record) && record.length === 6 && Array.isArray(record[4]) && record[5])) {
+          setProfessors(records);
+        }
+      } catch { /* The locally available directory remains usable during a connection failure. */ }
+    }
+    refresh();
+    window.addEventListener('focus', refresh);
+    return () => { active = false; controller.abort(); window.removeEventListener('focus', refresh); };
+  }, []);
+  const programs = [computerEngineering, ...uniqueOptions(professors.map(programOf)).filter(program => program !== computerEngineering)];
+  const degrees = uniqueOptions(professors.map(professor => professor[2]));
   useEffect(() => { document.dispatchEvent(new Event('ostad:ready')); }, []);
   const [light, setLight] = useState(() => {
     try { return localStorage.getItem('ostad-bank-theme') === 'light'; }
@@ -323,7 +344,7 @@ function App() {
             ),
           ),
           results.length
-            ? h('div', { className: 'grid', ref: grid }, results.map(professor => h(ProfessorCard, { key: professor.slice(0, 2).join(' '), professor, onSelect: setSelectedProfessor })))
+            ? h('div', { className: 'grid', ref: grid }, results.map(professor => h(ProfessorCard, { key: professor[5].id || professor.slice(0, 2).join(' '), professor, onSelect: setSelectedProfessor })))
             : h('div', { className: 'empty' },
               h('i', { className: 'search-icon', 'aria-hidden': true }),
               h('strong', null, 'استادی پیدا نشد.'),
